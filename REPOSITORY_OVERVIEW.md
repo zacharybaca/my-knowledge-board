@@ -129,7 +129,7 @@ my-knowledge-board/
 ### Client (`client/package.json`)
 - `npm run dev --prefix client`
 - `npm run build --prefix client`
-- `npm run lint --prefix client`
+- `npm run test --prefix client`
 
 ### Server (`server/package.json`)
 - `npm run dev --prefix server`

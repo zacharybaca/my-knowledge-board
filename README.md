@@ -105,12 +105,12 @@ Create a `.env` file in the `client` directory with the following variables:
 **1. User Model**
 | Field | Type | Constraints | Description |
 | :--- | :--- | :--- | :--- |
-| `companyId` | ObjectId | required, ref: 'Company' | Maps user to specific tenant |
+| `companyId` | [ObjectId] | ref: 'Company' | Workspaces the user belongs to |
 | `firstName` | String | required | User's given name |
 | `lastName` | String | required | User's family name |
 | `email` | String | required, unique | Auth and domain verification |
 | `password` | String | required | Hashed via bcrypt pre-save |
-| `role` | String | enum: ['Employee', 'Manager', 'Admin'] | Defines RBAC permissions |
+| `role` | [String] | enum: ['Employee', 'Manager', 'Admin'] | Defines RBAC permissions |
 | `managerId` | ObjectId | default: null, ref: 'User' | Hierarchical reporting structure |
 | `avatar` | String | optional | Cloudinary secure URL |
 | `avatarPublicId` | String | default: "" | Cloudinary asset ID for cleanup |
@@ -253,9 +253,9 @@ The client application is built with React and Vite, utilizing a feature-based d
 
 ***Decoupled API Consumption:** All client-side network calls are routed through the custom `useFetcher()` hook. Raw `fetch` or `axios` instances are never used directly within UI components.
 
-***Cookie-Based Sessions:** Authentication JSON Web Tokens are passed in `httpOnly`, `sameSite: "Strict"`, and `secure` (in production) cookies, mitigating CSRF and XSS attack vectors.
+***Cookie-Based Sessions:** Authentication JSON Web Tokens are stored in an `httpOnly` cookie named `jwt`. The cookie uses `secure: true` and `sameSite: "none"` in production, and `secure: false` and `sameSite: "lax"` otherwise.
 
-***Argon2id Cryptography:** User passwords are encrypted with memory-hard Argon2id. A non-disruptive auto-migration routine upgrades older bcrypt passwords on successful login.
+***Password Hashing:** User passwords are hashed with `bcryptjs` before saving and checked with bcrypt comparison; the current model does not include an automatic hash migration.
 
 ***Cascading Cleanup Middleware:** Mongoose `pre('deleteOne')` lifecycle hooks guarantee that deleting a user or company workspace systematically purges associated Cloudinary media assets and related records.
 
